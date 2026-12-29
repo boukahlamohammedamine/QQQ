@@ -23,6 +23,21 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build Debug APK
+        - name: Generate temporary debug.keystore if missing
+        run: |
+          mkdir -p app
+          if [ ! -f debug.keystore ] && [ ! -f app/debug.keystore ]; then
+            keytool -genkeypair \
+              -keystore debug.keystore \
+              -storepass android \
+              -keypass android \
+              -alias androiddebugkey \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+            cp debug.keystore app/debug.keystore
+          fi
         run: ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK artifact
